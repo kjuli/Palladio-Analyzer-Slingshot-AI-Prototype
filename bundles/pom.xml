@@ -44,5 +44,8 @@
 		<module>org.palladiosimulator.analyzer.slingshot.behavior.spd</module>
 		<module>org.palladiosimulator.analyzer.slingshot.behavior.spd.adjustment</module>
 		<module>org.palladiosimulator.analyzer.slingshot.behavior.spd.data</module>
+	
+	<!-- fnn -->
+	<module>org.palladiosimulator.analyzer.slingshot.behavior.fnninterpretation</module>
   </modules>
 </project>

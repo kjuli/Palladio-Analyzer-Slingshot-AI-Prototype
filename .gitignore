@@ -19,3 +19,9 @@ hs_err_pid*
 
 *.dot
 output.txt
+
+# Ecllipse
+**/.settings/
+**/.settings/**
+.classpath
+.project

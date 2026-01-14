@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -35,6 +36,7 @@ import org.palladiosimulator.pcm.repository.OperationRequiredRole;
 import org.palladiosimulator.pcm.repository.OperationSignature;
 import org.palladiosimulator.pcm.repository.Parameter;
 import org.palladiosimulator.pcm.seff.AbstractBranchTransition;
+import org.palladiosimulator.pcm.seff.AbstractInternalControlFlowAction;
 import org.palladiosimulator.pcm.seff.AcquireAction;
 import org.palladiosimulator.pcm.seff.BranchAction;
 import org.palladiosimulator.pcm.seff.CallAction;
@@ -56,6 +58,8 @@ import org.palladiosimulator.pcm.seff.util.SeffSwitch;
 import de.uka.ipd.sdq.simucomframework.variables.StackContext;
 import de.uka.ipd.sdq.simucomframework.variables.stackframe.SimulatedStack;
 import de.uka.ipd.sdq.simucomframework.variables.stackframe.SimulatedStackframe;
+import gpu_seff.GPUWorkloadAction;
+import gpu_seff.GpuWorkloadActionRepository;
 
 /**
  * The interpreter uses a certain {@code Switch} (like the Visitor Pattern) to
@@ -74,7 +78,9 @@ public class SeffInterpreter extends SeffSwitch<Set<SEFFInterpreted>> {
 	private static final Logger LOGGER = Logger.getLogger(SeffInterpreter.class);
 
 	private final SEFFInterpretationContext context;
+	private final GpuWorkloadActionRepository gpuRepository;
 
+	// Quick hack: Do GPU workload demand here for now.
 	/**
 	 * Instantiates the SeffInterpreter with the needed information of user context
 	 * and assembly context entity. These information are needed as the seff always
@@ -83,8 +89,9 @@ public class SeffInterpreter extends SeffSwitch<Set<SEFFInterpreted>> {
 	 * @param context The interpretation context onto which the Seff specification
 	 *                is bound.
 	 */
-	public SeffInterpreter(final SEFFInterpretationContext context) {
+	public SeffInterpreter(final SEFFInterpretationContext context, final GpuWorkloadActionRepository gpuRepository) {
 		this.context = context;
+		this.gpuRepository = gpuRepository;
 	}
 
 	/**
@@ -98,6 +105,14 @@ public class SeffInterpreter extends SeffSwitch<Set<SEFFInterpreted>> {
 		LOGGER.debug("Seff stopped.");
 		return Set.of(new SEFFInterpretationFinished(this.context),
 				new SEFFModelPassedElement<StopAction>(object, this.context));
+	}
+	
+	
+
+	@Override
+	public Set<SEFFInterpreted> caseAbstractInternalControlFlowAction(final AbstractInternalControlFlowAction object) {
+		LOGGER.info("Unknown internal control flow action happened.");
+		return Set.of(new SEFFModelPassedElement<AbstractInternalControlFlowAction>(object, this.context));
 	}
 
 	@Override
@@ -229,7 +244,6 @@ public class SeffInterpreter extends SeffSwitch<Set<SEFFInterpreted>> {
 
 	@Override
 	public Set<SEFFInterpreted> caseAcquireAction(final AcquireAction object) {
-
 		final ParametricResourceDemand demand = object.getResourceDemand_Action().stream().findFirst().orElseThrow(
 				() -> new NoSuchElementException("No parametric resource demand specified for AcquireAction!"));
 
@@ -335,6 +349,14 @@ public class SeffInterpreter extends SeffSwitch<Set<SEFFInterpreted>> {
 	public Set<SEFFInterpreted> caseInternalAction(final InternalAction internalAction) {
 		LOGGER.debug("Found internal action");
 		final Set<SEFFInterpreted> events = new HashSet<>();
+		
+		// First GPU!
+		final Optional<GPUWorkloadAction> gpuWorkloadAction = this.checkIfGpuAction(internalAction);
+		if (gpuWorkloadAction.isPresent()) {
+			// In that case, let another one interpret this (FNNinterpretation as of now).
+			events.add(new SEFFModelPassedElement<>(internalAction, context));
+			return events;
+		}
 
 		internalAction.getResourceDemand_Action().forEach(demand -> {
 			LOGGER.debug("Demand found with: " + demand);
@@ -385,4 +407,10 @@ public class SeffInterpreter extends SeffSwitch<Set<SEFFInterpreted>> {
 		return result;
 	}
 
+	private Optional<GPUWorkloadAction> checkIfGpuAction(final InternalAction internalAction) {
+		return this.gpuRepository.getGpuWorkloadActions()
+				.stream()
+				.filter(action -> action.getInternalAction().getId().equals(internalAction.getId()))
+				.findFirst();
+	}
 }

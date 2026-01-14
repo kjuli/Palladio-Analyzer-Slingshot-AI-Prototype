@@ -13,6 +13,9 @@ import org.palladiosimulator.pcm.resourcetype.SchedulingPolicy;
 
 import de.uka.ipd.sdq.simucomframework.core.resources.SchedulingStrategy;
 
+// TODO:
+// Add GPU here instead.
+
 /**
  * The resource table maps every provided resource to a specific resource
  * instance.
@@ -34,7 +37,8 @@ public final class ActiveResourceTable extends AbstractResourceTable<ActiveResou
 
 		final ActiveResource resource;
 		final String resourceName;
-
+		
+		
 		switch (SchedulingPolicyId.retrieveFromSchedulingPolicy(schedulingPolicy)) {
 		case FCFS:
 			resourceName = SchedulingStrategy.FCFS.toString();
@@ -59,6 +63,7 @@ public final class ActiveResourceTable extends AbstractResourceTable<ActiveResou
 			resourceName = "";
 			break;
 		}
+			
 
 		if (resource != null) {
 			this.resources.put(id, resource);
@@ -97,5 +102,6 @@ public final class ActiveResourceTable extends AbstractResourceTable<ActiveResou
 
 		return Optional.of(this.resources.get(id));
 	}
-
+	
+	
 }

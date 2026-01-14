@@ -27,6 +27,7 @@ import org.palladiosimulator.analyzer.slingshot.behavior.resourcesimulation.repo
 import org.palladiosimulator.analyzer.slingshot.behavior.resourcesimulation.resources.active.ActiveResource;
 import org.palladiosimulator.analyzer.slingshot.behavior.resourcesimulation.resources.active.ActiveResourceCompoundKey;
 import org.palladiosimulator.analyzer.slingshot.behavior.resourcesimulation.resources.active.ActiveResourceTable;
+import org.palladiosimulator.analyzer.slingshot.behavior.resourcesimulation.resources.call.ResourceInterfaceTable;
 import org.palladiosimulator.analyzer.slingshot.behavior.resourcesimulation.resources.linking.LinkingResourceTable;
 import org.palladiosimulator.analyzer.slingshot.behavior.resourcesimulation.resources.linking.SimulatedLinkingResource;
 import org.palladiosimulator.analyzer.slingshot.behavior.resourcesimulation.resources.passive.PassiveResourceCompoundKey;
@@ -59,11 +60,14 @@ import org.palladiosimulator.pcm.allocation.AllocationContext;
 import org.palladiosimulator.pcm.core.composition.AssemblyContext;
 import org.palladiosimulator.pcm.repository.PassiveResource;
 import org.palladiosimulator.pcm.resourceenvironment.LinkingResource;
+import org.palladiosimulator.pcm.resourcetype.ResourceRepository;
 
 import de.uka.ipd.sdq.simucomframework.variables.StackContext;
 import de.uka.ipd.sdq.simucomframework.variables.converter.NumberConverter;
 import org.palladiosimulator.analyzer.slingshot.common.utils.*;
 
+// TODO: Implement ResourceInterfaces as well!
+// Very important for extensibility
 /**
  * The resource simulation behavior initializes all the available resources on
  * start and will listen to requests for the simulation.
@@ -90,11 +94,13 @@ public class ResourceSimulation implements SimulationBehaviorExtension {
 	private static final Logger LOGGER = Logger.getLogger(ResourceSimulation.class);
 
 	private final Allocation allocation;
+//	private final List<ResourceRepository> resourceRepositories;
 	private final ResourceEnvironmentAccessor resourceEnvironmentAccessor;
 
 	private final ActiveResourceTable resourceTable;
 	private final PassiveResourceTable passiveResourceTable;
 	private final LinkingResourceTable linkingResourceTable;
+	private final ResourceInterfaceTable resourceInterfaceTable;
 
 	@Inject
 	public ResourceSimulation(final Allocation allocation) {
@@ -103,6 +109,7 @@ public class ResourceSimulation implements SimulationBehaviorExtension {
 		this.resourceTable = new ActiveResourceTable();
 		this.passiveResourceTable = new PassiveResourceTable();
 		this.linkingResourceTable = new LinkingResourceTable();
+		this.resourceInterfaceTable = new ResourceInterfaceTable();
 		this.init();
 	}
 
@@ -110,6 +117,7 @@ public class ResourceSimulation implements SimulationBehaviorExtension {
 		this.resourceTable.buildModel(this.allocation);
 		this.passiveResourceTable.buildTable(this.allocation);
 		this.linkingResourceTable.buildTable(this.allocation);
+//		this.resourceInterfaceTable.buildTable();
 	}
 
 	@Subscribe

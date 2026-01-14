@@ -2,6 +2,8 @@ package org.palladiosimulator.analyzer.slingshot.behavior.systemsimulation;
 
 import java.util.Set;
 
+import javax.inject.Inject;
+
 import org.apache.log4j.Logger;
 import org.palladiosimulator.analyzer.slingshot.behavior.systemsimulation.entities.seff.SEFFInterpretationContext;
 import org.palladiosimulator.analyzer.slingshot.behavior.systemsimulation.entities.seff.behaviorcontext.ForkBehaviorContextHolder;
@@ -28,6 +30,7 @@ import org.palladiosimulator.pcm.seff.ExternalCallAction;
 import org.palladiosimulator.pcm.usagemodel.EntryLevelSystemCall;
 
 import de.uka.ipd.sdq.simucomframework.variables.stackframe.SimulatedStack;
+import gpu_seff.GpuWorkloadActionRepository;
 
 /**
  * This behavior module both interprets and generates events specifically for
@@ -43,10 +46,17 @@ import de.uka.ipd.sdq.simucomframework.variables.stackframe.SimulatedStack;
 public class SeffSimulationBehavior implements SimulationBehaviorExtension {
 
 	private static final Logger LOGGER = Logger.getLogger(SeffSimulationBehavior.class);
+	
+	private final GpuWorkloadActionRepository gpuWorkloadActionRepository;
+	
+	@Inject
+	public SeffSimulationBehavior(final GpuWorkloadActionRepository gpuWorkloadActionRepository) {
+		this.gpuWorkloadActionRepository = gpuWorkloadActionRepository;
+	}
 
 	@Subscribe
 	public Result<SEFFInterpreted> onSeffInterpretationProgressed(final SEFFInterpretationProgressed progressed) {
-		final SeffInterpreter interpreter = new SeffInterpreter(progressed.getEntity());
+		final SeffInterpreter interpreter = new SeffInterpreter(progressed.getEntity(), gpuWorkloadActionRepository);
 		final SeffBehaviorContextHolder contextHolder = progressed.getEntity().getBehaviorContext();
 
 		if (contextHolder instanceof InfrastructureCallsContextHolder) {
@@ -64,7 +74,7 @@ public class SeffSimulationBehavior implements SimulationBehaviorExtension {
 	@Subscribe
 	public Result<SEFFInterpreted> onPassiveResourceAcquired(final PassiveResourceAcquired passiveResourceAcquired) {
 		final SeffInterpreter interpreter = new SeffInterpreter(
-				passiveResourceAcquired.getEntity().getSeffInterpretationContext());
+				passiveResourceAcquired.getEntity().getSeffInterpretationContext(), gpuWorkloadActionRepository);
 		final Set<SEFFInterpreted> events = interpreter.doSwitch(passiveResourceAcquired.getEntity()
 				.getSeffInterpretationContext().getBehaviorContext().getNextAction());
 		return Result.of(events);
@@ -73,7 +83,7 @@ public class SeffSimulationBehavior implements SimulationBehaviorExtension {
 	@Subscribe
 	public Result<SEFFInterpreted> onSEFFChildInterpretationStarted(
 			final SEFFChildInterpretationStarted seffChildInterpretationStarted) {
-		final SeffInterpreter interpreter = new SeffInterpreter(seffChildInterpretationStarted.getEntity());
+		final SeffInterpreter interpreter = new SeffInterpreter(seffChildInterpretationStarted.getEntity(), gpuWorkloadActionRepository);
 		final Set<SEFFInterpreted> events = interpreter
 				.doSwitch(seffChildInterpretationStarted.getEntity().getBehaviorContext().getNextAction());
 		return Result.of(events);

@@ -2,7 +2,6 @@
 <?pde version="3.8"?>
 <target name="tp">
 	<locations>
-		<location type="Target" uri="mvn:org.palladiosimulator:palladio-target-platforms:0.1.0:target:palladio-2023-03"/>
 		<location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="false" type="InstallableUnit">
 			<repository location="https://download.eclipse.org/tools/orbit/downloads/2023-03/"/>
 			<unit id="org.reactivestreams" version="0.0.0"/>
@@ -122,6 +121,15 @@
 			<unit id="tools.descartes.dlim.feature.source.feature.group" version="0.0.0"/>
 			<unit id="tools.descartes.dlim.generator.feature.feature.group" version="0.0.0"/>
 			<unit id="tools.descartes.dlim.generator.feature.source.feature.group" version="0.0.0"/>
+		</location>
+		<location type="Target" uri="mvn:org.palladiosimulator:palladio-target-platforms:0.1.0:target:palladio-2023-03"/>
+		<location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="false" type="InstallableUnit">
+			<repository location="https://download.eclipse.org/releases/2023-03/202303151000/"/>
+			<unit id="org.eclipse.pde.feature.group" version="3.14.1500.v20230302-0300"/>
+			<unit id="org.eclipse.platform.feature.group" version="4.27.0.v20230302-0300"/>
+			<unit id="org.eclipse.platform.sdk" version="4.27.0.I20230302-0300"/>
+			<unit id="org.eclipse.platform.source.feature.group" version="4.27.0.v20230302-0300"/>
+			<unit id="org.eclipse.sdk.ide" version="4.27.0.I20230302-0300"/>
 		</location>
 	</locations>
 </target>

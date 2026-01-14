@@ -12,6 +12,11 @@ public class SEFFModelPassedElement<M extends EObject> extends ModelPassedEvent<
 		super(modelElement);
 		this.context = context;
 	}
+	
+	public SEFFModelPassedElement(final M modelElement, final SEFFInterpretationContext context, final double delay) {
+		super(modelElement, delay);
+		this.context = context;
+	}
 
 	public SEFFInterpretationContext getContext() {
 		return this.context;

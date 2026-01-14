@@ -9,10 +9,10 @@ Require-Bundle: org.palladiosimulator.analyzer.slingshot.behavior.spd.data,
  org.palladiosimulator.analyzer.slingshot.core,
  org.palladiosimulator.monitorrepository,
  org.palladiosimulator.pcm.edp2.measuringpoint,
- org.eclipse.m2m.qvt.oml;bundle-version="3.10.4",
+ org.eclipse.m2m.qvt.oml,
  de.uka.ipd.sdq.workflow.mdsd.blackboard,
- org.palladiosimulator.analyzer.workflow,
  org.palladiosimulator.spd.semantic,
  org.palladiosimulator.analyzer.slingshot.ui.events,
- org.palladiosimulator.analyzer.slingshot.workflow.events
+ org.palladiosimulator.analyzer.slingshot.workflow.events,
+ org.palladiosimulator.analyzer.workflow
 Export-Package: org.palladiosimulator.analyzer.slingshot.behavior.spd.monitor
